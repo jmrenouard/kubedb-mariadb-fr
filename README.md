@@ -1,7 +1,8 @@
-# Documentation KubeDB MariaDB (v2026.11.15)
+# Documentation KubeDB : Opérateur, MySQL et MariaDB (v2026.11.15)
 
-Documentation technique francophone pour déployer, exploiter et superviser
-MariaDB sur Kubernetes avec KubeDB `v2026.11.15`.
+Documentation technique francophone pour installer et exploiter l'opérateur
+KubeDB (`v2026.11.15`), le moteur **MySQL** et le moteur **MariaDB** sur
+Kubernetes (`>= 1.26.0-0`).
 
 ## Portail documentaire
 
@@ -10,28 +11,32 @@ section adaptée à votre objectif :
 
 | Section | Usage | Accès |
 | :--- | :--- | :--- |
-| **Tutoriels** | Découvrir KubeDB MariaDB en bac à sable local | [docs/01-tutoriels](docs/01-tutoriels/index.md) |
-| **Guides pratiques** | Exécuter une procédure ou un runbook d'astreinte | [docs/02-guides-pratiques](docs/02-guides-pratiques/index.md) |
-| **Référence** | Consulter les CRD, paramètres, ports et CLI | [docs/03-reference](docs/03-reference/index.md) |
-| **Explications** | Comprendre l'architecture, les ADR et les flux | [docs/04-explications](docs/04-explications/index.md) |
+| **Tutoriels** | Découvrir l'opérateur, MySQL et MariaDB en bac à sable (7 ateliers) | [docs/01-tutoriels](docs/01-tutoriels/index.md) |
+| **Guides pratiques** | Exécuter une procédure d'installation, exploitation ou astreinte (35 guides) | [docs/02-guides-pratiques](docs/02-guides-pratiques/index.md) |
+| **Référence** | Consulter les CRD, valeurs Helm, métriques, ports et CLI (16 fiches) | [docs/03-reference](docs/03-reference/index.md) |
+| **Explications** | Comprendre l'architecture, les compromis et les ADR (13 analyses) | [docs/04-explications](docs/04-explications/index.md) |
 
-## Nouveautés couvertes dans v2026.11.15
+## Périmètre couvert dans v2026.11.15
 
-- **Catalogue MariaDB `12.3.2` :** 15 versions prises en charge, avec épinglage
-  LTS **`11.8.5`** pour la topologie `MariaDBReplication` et MaxScale.
-- **Branchement de bases (KubeDB Courier) :** ressource `Branch`
-  (`courier.kubedb.com/v1alpha1`) sur instantanés CSI Ceph RBD, clonage même
-  cluster ou multi-cluster OCM, rafraîchissement planifié, réinitialisation du
-  mot de passe root et post-actions d'anonymisation PII.
-- **Supervision Grafana et Panopticon :** déploiement `kube-prometheus-stack`,
-  `appscode/panopticon` (`v2026.4.30`), `appscode/grafana-operator`
-  (`v2026.6.12`) et 4 tableaux de bord MariaDB dédiés.
-- **Autoscaling du stockage intégré :** serveur interne
-  `kubedb-autoscaler.storage-metrics-server.enabled=true` exposant
-  `custom.metrics.k8s.io` sans Prometheus externe requis.
-- **Reconfiguration maîtrisée :** contrôle `spec.configuration.restart`
-  (`auto`, `"false"`, `"true"`) et gestion du redémarrage sur
-  `removeCustomConfig: true`.
+- **Opérateur KubeDB unifié :** déploiement du chart OCI
+  `oci://ghcr.io/appscode-charts/kubedb` via Helm 3, YAML, environnement
+  air-gapped, ArgoCD, FluxCD ou OpenShift, avec filtrage
+  `global.featureGates.MySQL` et `global.featureGates.MariaDB`.
+- **Licences, sécurité et supervision opérateur :** gestion des licences
+  (`global.license` et `license-proxyserver` `v2026.2.16`), politiques réseau
+  `global.networkPolicy` (`kubernetes` ou `cilium`), métriques `:8443/metrics`
+  et plugin CLI `kubectl dba` (`v0.69.0`).
+- **Opérateur MySQL (`v0.62.0`) :** catalogue jusqu'à `9.7.1`, topologies
+  Group Replication, InnoDB Cluster et Semi-Sync, CRD `MySQLDatabase`
+  (`kubedb-schema-manager` + KubeVault) et RBAC personnalisé.
+- **Opérateur MariaDB (`v0.53.0`) :** 15 versions jusqu'à `12.3.2`, épinglage
+  LTS `11.8.5` pour MaxScale, Galera distribué OCM, autoscaling stockage
+  `storage-metrics-server`, `spec.configuration.restart: auto`, KubeStash,
+  PITR `MariaDBArchiver`, Panopticon `v2026.4.30` et Grafana `v2026.6.12`.
+- **Courier (`v0.9.0`) et Supervisor (`v2026.2.16`) :** branchement
+  Copy-on-Write sur Ceph RBD (local et OCM multi-cluster), migration CDC
+  (`MySQLMigration` / `MariaDBMigration`) et recommandations gouvernées par
+  `MaintenanceWindow` et `ApprovalPolicy`.
 
 ## Prévisualisation et validation locale
 
