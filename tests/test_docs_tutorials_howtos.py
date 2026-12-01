@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated verification tests for French-only KubeDB MariaDB v2026.11.15 docs."""
+"""Automated verification tests for French-only KubeDB Operator (MySQL & MariaDB) v2026.11.15 docs."""
 
 from __future__ import annotations
 
@@ -26,9 +26,9 @@ FR_SECTIONS = (
     "04-explications",
 )
 
-EXPECTED_DOC_COUNT = 54
-EXPECTED_MERMAID_COUNT = 16
-EXPECTED_STATIC_ASSET_COUNT = 36
+EXPECTED_DOC_COUNT = 76
+EXPECTED_MERMAID_COUNT = 22
+EXPECTED_STATIC_ASSET_COUNT = 41
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 
 FORBIDDEN_LEGACY_PATHS = (
@@ -54,7 +54,15 @@ ALLOWED_K8S_KINDS = {
     "MariaDBAutoscaler",
     "MariaDBMigration",
     "MariaDBArchiver",
+    "MySQL",
+    "MySQLVersion",
+    "MySQLOpsRequest",
+    "MySQLAutoscaler",
+    "MySQLDatabase",
+    "MySQLMigration",
+    "Kubedb",
     "Branch",
+    "BranchWork",
     "AppBinding",
     "BackupStorage",
     "RetentionPolicy",
@@ -64,30 +72,44 @@ ALLOWED_K8S_KINDS = {
     "RestoreSession",
     "Repository",
     "Recommendation",
+    "MaintenanceWindow",
+    "ClusterMaintenanceWindow",
+    "ApprovalPolicy",
     "Secret",
     "ConfigMap",
     "Service",
     "ServiceAccount",
     "Role",
     "RoleBinding",
+    "ClusterRole",
+    "ClusterRoleBinding",
     "Issuer",
     "ClusterIssuer",
     "PlacementPolicy",
     "Project",
     "Cluster",
     "ManagedClusterAddOn",
+    "ClusterManagementAddOn",
+    "AddOnTemplate",
     "SliceConfig",
     "StorageClass",
     "VolumeSnapshotClass",
     "Namespace",
     "Job",
     "ServiceMonitor",
+    "Prometheus",
     "GrafanaDashboard",
     "Deployment",
+    "StatefulSet",
+    "Pod",
+    "Ingress",
+    "NetworkPolicy",
+    "CiliumNetworkPolicy",
     "PersistentVolumeClaim",
     "PersistentVolume",
     "Application",
     "GitRepository",
+    "HelmRepository",
     "Kustomization",
     "HelmRelease",
 }
@@ -231,7 +253,7 @@ def test_zero_english_or_legacy_doc_paths_exist() -> None:
 
 
 def test_canonical_french_structure_and_mkdocs_nav_parity() -> None:
-    """Verify all 54 canonical French pages exist and align 1:1 with mkdocs.yml nav."""
+    """Verify all 76 canonical French pages exist and align 1:1 with mkdocs.yml nav."""
     assert (DOCS_DIR / "index.md").is_file(), "Missing docs/index.md"
     for section in FR_SECTIONS:
         section_dir = DOCS_DIR / section
@@ -258,8 +280,8 @@ def test_canonical_french_structure_and_mkdocs_nav_parity() -> None:
     )
 
 
-def test_relative_links_and_all_36_static_assets_referenced() -> None:
-    """Verify all relative links resolve and all 36 static assets are referenced."""
+def test_relative_links_and_all_static_assets_referenced() -> None:
+    """Verify all relative links resolve and all 41 static assets are referenced."""
     arch_assets = sorted((DOCS_DIR / "assets" / "architecture").glob("*"))
     shot_assets = sorted((DOCS_DIR / "assets" / "screenshots").glob("*"))
     static_assets = {p.resolve() for p in [*arch_assets, *shot_assets] if p.is_file()}
@@ -302,8 +324,8 @@ def test_relative_links_and_all_36_static_assets_referenced() -> None:
     assert unreferenced == [], f"Unreferenced static assets found: {unreferenced}"
 
 
-def test_mermaid_blocks_and_16_offline_pngs_valid() -> None:
-    """Verify all 16 column-0 Mermaid blocks have valid embedded offline PNG files."""
+def test_mermaid_blocks_and_offline_pngs_valid() -> None:
+    """Verify all 22 column-0 Mermaid blocks have valid embedded offline PNG files."""
     image_re = re.compile(r"^\s*!\[[^\]]*\]\(([^)\n]+)\)\s*$")
     mermaid_count = 0
 
@@ -421,16 +443,17 @@ def test_yaml_manifests_and_k8s_crd_schemas() -> None:
                     assert isinstance(spec.get("source"), dict)
                     assert isinstance(spec.get("target"), dict)
 
-    assert yaml_count >= 130, (
-        f"Expected at least 130 YAML blocks parsed across docs/, got {yaml_count}"
+    assert yaml_count >= 170, (
+        f"Expected at least 170 YAML blocks parsed across docs/, got {yaml_count}"
     )
 
 
 def test_v2026_11_15_technical_invariants() -> None:
-    """Verify key KubeDB MariaDB v2026.11.15 features and version pins are documented."""
+    """Verify key KubeDB v2026.11.15 Operator, MySQL, and MariaDB invariants are documented."""
     all_text = "\n".join(p.read_text(encoding="utf-8") for p in _iter_docs_markdown())
 
     required_tokens = (
+        # MariaDB v2026.11.15 invariants
         "12.3.2",
         "11.8.5",
         "distributed: true",
@@ -440,6 +463,17 @@ def test_v2026_11_15_technical_invariants() -> None:
         "kube-prometheus-stack",
         "grafana-operator",
         "panopticon",
+        # Operator (MySQL & MariaDB) v2026.11.15 invariants
+        "oci://ghcr.io/appscode-charts/kubedb",
+        "global.featureGates.MySQL",
+        "global.featureGates.MariaDB",
+        "license-proxyserver",
+        "global.registryFQDN",
+        "global.networkPolicy",
+        "kubectl dba",
+        "MySQLDatabase",
+        "supervisor.enabled",
+        "kubedb-courier.enabled",
     )
     missing = [token for token in required_tokens if token not in all_text]
     assert missing == [], f"Missing v2026.11.15 technical markers: {missing}"
@@ -463,6 +497,28 @@ def test_v2026_11_15_technical_invariants() -> None:
     ).read_text(encoding="utf-8")
     assert "spec.configuration.restart" in reconfigure_doc
     assert "restart: auto" in reconfigure_doc
+
+    # Verify Operator Helm guide documents unified chart and MySQL/MariaDB feature gates
+    operator_helm = (
+        DOCS_DIR / "02-guides-pratiques" / "deploiement" / "installer-operateur-kubedb-helm.md"
+    ).read_text(encoding="utf-8")
+    assert "oci://ghcr.io/appscode-charts/kubedb" in operator_helm
+    assert "v2026.11.15" in operator_helm
+    assert "global.featureGates.MySQL=true" in operator_helm
+    assert "global.featureGates.MariaDB=true" in operator_helm
+
+    # Verify Operator air-gapped guide documents registry mirroring and MaxScale proxy
+    operator_airgap = (
+        DOCS_DIR / "02-guides-pratiques" / "deploiement" / "installer-operateur-kubedb-air-gapped.md"
+    ).read_text(encoding="utf-8")
+    assert "global.registryFQDN" in operator_airgap
+    assert "proxies.dockerHub" in operator_airgap
+
+    # Verify MySQL quickstart tutorial pins MySQL 9.7.1
+    mysql_tut = (
+        DOCS_DIR / "01-tutoriels" / "06-demarrage-rapide-mysql-autonome.md"
+    ).read_text(encoding="utf-8")
+    assert "9.7.1" in mysql_tut
 
 
 def test_french_purity_and_zero_forbidden_references() -> None:

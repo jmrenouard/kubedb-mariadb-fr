@@ -1,5 +1,5 @@
-site_name: Documentation KubeDB MariaDB
-site_description: Tutoriels, guides pratiques, référence technique et architecture pour KubeDB MariaDB v2026.11.15
+site_name: Documentation KubeDB (MySQL et MariaDB)
+site_description: Tutoriels, guides pratiques, référence technique et architecture pour l'opérateur KubeDB (MySQL et MariaDB) v2026.11.15
 repo_url: https://github.com/jmrenouard/kubedb-mariadb-fr
 repo_name: jmrenouard/kubedb-mariadb-fr
 docs_dir: docs
@@ -58,14 +58,21 @@ nav:
   - Accueil: index.md
   - Tutoriels:
       - 01-tutoriels/index.md
+      - 01-tutoriels/00-installer-operateur-kubedb-bac-a-sable.md
       - 01-tutoriels/01-demarrage-rapide-mariadb-autonome.md
       - 01-tutoriels/02-deployer-cluster-galera-bac-a-sable.md
       - 01-tutoriels/03-sauvegarde-et-pitr-bac-a-sable.md
       - 01-tutoriels/04-superviser-mariadb-prometheus-grafana.md
       - 01-tutoriels/05-creer-branche-mariadb-courier.md
+      - 01-tutoriels/06-demarrage-rapide-mysql-autonome.md
   - Guides pratiques:
       - 02-guides-pratiques/index.md
       - Déploiement:
+          - 02-guides-pratiques/deploiement/installer-operateur-kubedb-helm.md
+          - 02-guides-pratiques/deploiement/installer-operateur-kubedb-air-gapped.md
+          - 02-guides-pratiques/deploiement/installer-operateur-kubedb-gitops-openshift.md
+          - 02-guides-pratiques/deploiement/configurer-courier-branching-et-migration.md
+          - 02-guides-pratiques/deploiement/configurer-supervisor-et-recommandations.md
           - 02-guides-pratiques/deploiement/deployer-cluster-galera.md
           - 02-guides-pratiques/deploiement/deployer-replication-avec-maxscale.md
           - 02-guides-pratiques/deploiement/deployer-cluster-galera-distribue.md
@@ -75,6 +82,9 @@ nav:
           - 02-guides-pratiques/deploiement/deployer-avec-gitops.md
           - 02-guides-pratiques/deploiement/migrer-base-mariadb.md
       - Exploitation:
+          - 02-guides-pratiques/exploitation/mettre-a-jour-et-renouveler-licence-operateur.md
+          - 02-guides-pratiques/exploitation/desinstaller-operateur-kubedb.md
+          - 02-guides-pratiques/exploitation/superviser-operateur-kubedb-prometheus.md
           - 02-guides-pratiques/exploitation/mettre-a-lechelle-horizontalement.md
           - 02-guides-pratiques/exploitation/mettre-a-lechelle-verticalement.md
           - 02-guides-pratiques/exploitation/etendre-volumes-stockage.md
@@ -91,6 +101,7 @@ nav:
       - Gestion des incidents:
           - 02-guides-pratiques/gestion-incidents/gerer-basculement-et-reprise-sinistre.md
       - Sécurité:
+          - 02-guides-pratiques/securite/securiser-operateur-networkpolicy-et-rbac-mysql.md
           - 02-guides-pratiques/securite/configurer-chiffrement-tls.md
           - 02-guides-pratiques/securite/reconfigurer-et-renouveler-tls.md
           - 02-guides-pratiques/securite/renouveler-auth-et-rbac-personnalise.md
@@ -98,21 +109,31 @@ nav:
   - Référence:
       - 03-reference/index.md
       - Spécifications d'architecture:
+          - 03-reference/architecture-specs/matrice-compatibilite-et-sous-charts-operateur.md
           - 03-reference/architecture-specs/matrice-crd-et-catalogue-versions.md
           - 03-reference/architecture-specs/ports-flux-et-politiques-suppression.md
       - Configuration:
+          - 03-reference/configuration/valeurs-helm-et-feature-gates-operateur.md
+          - 03-reference/configuration/specification-operateur-mysql-et-schema.md
+          - 03-reference/configuration/specification-supervisor-et-recommandations.md
+          - 03-reference/configuration/metriques-et-securite-reseau-operateur.md
           - 03-reference/configuration/specification-mariadb-et-appbinding.md
           - 03-reference/configuration/specification-opsrequest-et-autoscaler.md
           - 03-reference/configuration/specification-crd-branch.md
           - 03-reference/configuration/specification-sauvegarde-et-pitr.md
           - 03-reference/configuration/specification-supervision-et-grafana.md
       - CLI et scripts:
+          - 03-reference/cli-et-scripts/reference-operateur-webhook-et-kubectl-dba.md
           - 03-reference/cli-et-scripts/reference-kubectl-helm-maxctrl.md
       - Codes d'erreur:
+          - 03-reference/codes-erreurs/depannage-installation-operateur.md
           - 03-reference/codes-erreurs/matrice-phases-et-erreurs.md
   - Explications:
       - 04-explications/index.md
       - Vue d'architecture:
+          - 04-explications/vue-architecture/architecture-operateur-kubedb-mysql-mariadb.md
+          - 04-explications/vue-architecture/cycle-de-vie-operateur-mysql-et-parite-mariadb.md
+          - 04-explications/vue-architecture/architecture-courier-et-recommandations-operateur.md
           - 04-explications/vue-architecture/cycle-de-vie-kubedb-mariadb.md
           - 04-explications/vue-architecture/topologies-clustering-et-distribue.md
           - 04-explications/vue-architecture/architecture-sauvegarde-pitr-branching.md
@@ -121,6 +142,7 @@ nav:
           - 04-explications/decisions-architecture/adr-001-topologie-clustering-et-epinglage-lts.md
           - 04-explications/decisions-architecture/adr-002-kubestash-stash-pitr-branching.md
           - 04-explications/decisions-architecture/adr-003-serveur-metriques-stockage-integre.md
+          - 04-explications/decisions-architecture/adr-004-chart-unifie-et-modele-licence-operateur.md
       - Analyses internes:
           - 04-explications/analyses-internes/reconciliation-day2-opsrequest.md
           - 04-explications/analyses-internes/boucles-autoscaling-gitops-migration.md
