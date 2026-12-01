@@ -1,0 +1,7 @@
+extends: existence
+message: "Point-virgule interdit dans les procédures. Séparez en deux phrases."
+level: error
+nonword: true
+scope: sentence
+tokens:
+  - ';'

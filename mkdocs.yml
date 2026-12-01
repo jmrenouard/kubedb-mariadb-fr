@@ -1,0 +1,132 @@
+site_name: Documentation KubeDB MariaDB
+site_description: Tutoriels, guides pratiques, référence technique et architecture pour KubeDB MariaDB v2026.11.15
+repo_url: https://github.com/jmrenouard/kubedb-mariadb-fr
+repo_name: jmrenouard/kubedb-mariadb-fr
+docs_dir: docs
+exclude_docs: |
+  ACTION_LOGBOOK.md
+  RCA_REGISTER.md
+
+theme:
+  name: material
+  language: fr
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/brightness-7
+        name: Passer au mode sombre
+    - scheme: slate
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/brightness-4
+        name: Passer au mode clair
+
+plugins:
+  - search:
+      lang: fr
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Accueil: index.md
+  - Tutoriels:
+      - 01-tutoriels/index.md
+      - 01-tutoriels/01-demarrage-rapide-mariadb-autonome.md
+      - 01-tutoriels/02-deployer-cluster-galera-bac-a-sable.md
+      - 01-tutoriels/03-sauvegarde-et-pitr-bac-a-sable.md
+      - 01-tutoriels/04-superviser-mariadb-prometheus-grafana.md
+      - 01-tutoriels/05-creer-branche-mariadb-courier.md
+  - Guides pratiques:
+      - 02-guides-pratiques/index.md
+      - Déploiement:
+          - 02-guides-pratiques/deploiement/deployer-cluster-galera.md
+          - 02-guides-pratiques/deploiement/deployer-replication-avec-maxscale.md
+          - 02-guides-pratiques/deploiement/deployer-cluster-galera-distribue.md
+          - 02-guides-pratiques/deploiement/configurer-my-cnf-et-pod-template.md
+          - 02-guides-pratiques/deploiement/initialiser-mariadb-script-et-git-sync.md
+          - 02-guides-pratiques/deploiement/deployer-depuis-registre-prive.md
+          - 02-guides-pratiques/deploiement/deployer-avec-gitops.md
+          - 02-guides-pratiques/deploiement/migrer-base-mariadb.md
+      - Exploitation:
+          - 02-guides-pratiques/exploitation/mettre-a-lechelle-horizontalement.md
+          - 02-guides-pratiques/exploitation/mettre-a-lechelle-verticalement.md
+          - 02-guides-pratiques/exploitation/etendre-volumes-stockage.md
+          - 02-guides-pratiques/exploitation/mettre-a-jour-version-mariadb.md
+          - 02-guides-pratiques/exploitation/reconfigurer-parametres-mariadb.md
+          - 02-guides-pratiques/exploitation/redemarrer-cluster-mariadb.md
+          - 02-guides-pratiques/exploitation/configurer-autoscaling-calcul.md
+          - 02-guides-pratiques/exploitation/configurer-autoscaling-stockage.md
+          - 02-guides-pratiques/exploitation/sauvegarder-et-restaurer-kubestash.md
+          - 02-guides-pratiques/exploitation/sauvegarder-et-restaurer-stash.md
+          - 02-guides-pratiques/exploitation/configurer-pitr-s3-et-nfs.md
+          - 02-guides-pratiques/exploitation/configurer-supervision-prometheus-grafana.md
+          - 02-guides-pratiques/exploitation/creer-et-rafraichir-branches-mariadb.md
+      - Gestion des incidents:
+          - 02-guides-pratiques/gestion-incidents/gerer-basculement-et-reprise-sinistre.md
+      - Sécurité:
+          - 02-guides-pratiques/securite/configurer-chiffrement-tls.md
+          - 02-guides-pratiques/securite/reconfigurer-et-renouveler-tls.md
+          - 02-guides-pratiques/securite/renouveler-auth-et-rbac-personnalise.md
+          - 02-guides-pratiques/securite/isoler-identifiants-branche-et-post-actions.md
+  - Référence:
+      - 03-reference/index.md
+      - Spécifications d'architecture:
+          - 03-reference/architecture-specs/matrice-crd-et-catalogue-versions.md
+          - 03-reference/architecture-specs/ports-flux-et-politiques-suppression.md
+      - Configuration:
+          - 03-reference/configuration/specification-mariadb-et-appbinding.md
+          - 03-reference/configuration/specification-opsrequest-et-autoscaler.md
+          - 03-reference/configuration/specification-crd-branch.md
+          - 03-reference/configuration/specification-sauvegarde-et-pitr.md
+          - 03-reference/configuration/specification-supervision-et-grafana.md
+      - CLI et scripts:
+          - 03-reference/cli-et-scripts/reference-kubectl-helm-maxctrl.md
+      - Codes d'erreur:
+          - 03-reference/codes-erreurs/matrice-phases-et-erreurs.md
+  - Explications:
+      - 04-explications/index.md
+      - Vue d'architecture:
+          - 04-explications/vue-architecture/cycle-de-vie-kubedb-mariadb.md
+          - 04-explications/vue-architecture/topologies-clustering-et-distribue.md
+          - 04-explications/vue-architecture/architecture-sauvegarde-pitr-branching.md
+          - 04-explications/vue-architecture/architecture-supervision-observabilite.md
+      - Décisions d'architecture:
+          - 04-explications/decisions-architecture/adr-001-topologie-clustering-et-epinglage-lts.md
+          - 04-explications/decisions-architecture/adr-002-kubestash-stash-pitr-branching.md
+          - 04-explications/decisions-architecture/adr-003-serveur-metriques-stockage-integre.md
+      - Analyses internes:
+          - 04-explications/analyses-internes/reconciliation-day2-opsrequest.md
+          - 04-explications/analyses-internes/boucles-autoscaling-gitops-migration.md
+
+extra:
+  version:
+    provider: mike
+    default: latest
+    alias: true

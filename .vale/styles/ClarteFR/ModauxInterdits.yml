@@ -1,0 +1,15 @@
+extends: existence
+message: "Terme incertain ou conditionnel interdit dans les procédures : '%s'."
+level: error
+ignorecase: true
+tokens:
+  - devrait
+  - devraient
+  - pourrait
+  - pourraient
+  - serait
+  - seraient
+  - faudrait
+  - éventuellement
+  - potentiellement
+  - susceptible de
