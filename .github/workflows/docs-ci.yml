@@ -67,6 +67,8 @@ jobs:
         uses: errata-ai/vale-action@v2
         with:
           files: docs/02-guides-pratiques
+          reporter: local
+          filter_mode: nofilter
           fail_on_error: true
 
       - name: Build MkDocs site in strict mode
