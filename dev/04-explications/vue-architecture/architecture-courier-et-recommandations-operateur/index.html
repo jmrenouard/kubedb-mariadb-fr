@@ -1,0 +1,4149 @@
+
+<!doctype html>
+<html lang="fr" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Tutoriels, guides pratiques, référence technique et architecture pour l'opérateur KubeDB (MySQL et MariaDB) v2026.11.15">
+      
+      
+      
+      
+        <link rel="prev" href="../cycle-de-vie-operateur-mysql-et-parite-mariadb/">
+      
+      
+        <link rel="next" href="../cycle-de-vie-kubedb-mariadb/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Architecture opérateur de Courier (branchement, migration) et Supervisor - Documentation KubeDB (MySQL et MariaDB)</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#architecture-operateur-de-courier-branchement-migration-et-supervisor" class="md-skip">
+          Aller au contenu
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="En-tête">
+    <a href="../../.." title="Documentation KubeDB (MySQL et MariaDB)" class="md-header__button md-logo" aria-label="Documentation KubeDB (MySQL et MariaDB)" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Documentation KubeDB (MySQL et MariaDB)
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Architecture opérateur de Courier (branchement, migration) et Supervisor
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-label="Passer au mode sombre"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Passer au mode sombre" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="cyan"  aria-label="Passer au mode clair"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Passer au mode clair" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Rechercher" placeholder="Rechercher" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Recherche">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Effacer" aria-label="Effacer" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initialisation de la recherche
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jmrenouard/kubedb-mariadb-fr" title="Aller au dépôt" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jmrenouard/kubedb-mariadb-fr
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Onglets" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Accueil
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../01-tutoriels/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tutoriels
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../02-guides-pratiques/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guides pratiques
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../03-reference/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Référence
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Explications
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Documentation KubeDB (MySQL et MariaDB)" class="md-nav__button md-logo" aria-label="Documentation KubeDB (MySQL et MariaDB)" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Documentation KubeDB (MySQL et MariaDB)
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jmrenouard/kubedb-mariadb-fr" title="Aller au dépôt" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jmrenouard/kubedb-mariadb-fr
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accueil
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../01-tutoriels/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutoriels
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutoriels
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../01-tutoriels/00-installer-operateur-kubedb-bac-a-sable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutoriel 0 : Installer l'opérateur KubeDB (MySQL et MariaDB) en bac à sable
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../01-tutoriels/01-demarrage-rapide-mariadb-autonome/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Démarrage rapide : déployer MariaDB 12.3.2 autonome en bac à sable
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../01-tutoriels/02-deployer-cluster-galera-bac-a-sable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Déployer un laboratoire Galera MariaDB 12.3.2 à 3 nœuds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../01-tutoriels/03-sauvegarde-et-pitr-bac-a-sable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exécuter un laboratoire local de sauvegarde et de reprise PITR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../01-tutoriels/04-superviser-mariadb-prometheus-grafana/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Superviser MariaDB avec Prometheus et les tableaux de bord Grafana
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../01-tutoriels/05-creer-branche-mariadb-courier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Créer votre première branche MariaDB avec KubeDB Courier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../01-tutoriels/06-demarrage-rapide-mysql-autonome/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutoriel 6 : Démarrage rapide MySQL 9.7.1 autonome avec KubeDB
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../02-guides-pratiques/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides pratiques
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides pratiques
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Déploiement
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Déploiement
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/deploiement/installer-operateur-kubedb-helm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installer l'opérateur KubeDB (MySQL et MariaDB) avec Helm 3 ou YAML
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/deploiement/installer-operateur-kubedb-air-gapped/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installer l'opérateur KubeDB en environnement déconnecté (Air-Gapped)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/deploiement/installer-operateur-kubedb-gitops-openshift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Déployer l'opérateur KubeDB avec ArgoCD, FluxCD ou OpenShift
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/deploiement/configurer-courier-branching-et-migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installer et configurer KubeDB Courier pour le branchement et la migration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/deploiement/configurer-supervisor-et-recommandations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Activer Supervisor et configurer les recommandations de maintenance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/deploiement/deployer-cluster-galera/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Déployer un cluster MariaDB Galera
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/deploiement/deployer-replication-avec-maxscale/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Déployer un cluster de réplication MariaDB avec MaxScale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/deploiement/deployer-cluster-galera-distribue/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Déployer un cluster MariaDB Galera distribué multi-cluster
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/deploiement/configurer-my-cnf-et-pod-template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configurer un fichier my.cnf et un PodTemplate personnalisés
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/deploiement/initialiser-mariadb-script-et-git-sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Initialiser MariaDB par scripts SQL ou synchronisation Git
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/deploiement/deployer-depuis-registre-prive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Déployer MariaDB depuis un registre de conteneurs privé
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/deploiement/deployer-avec-gitops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gérer les déploiements MariaDB avec GitOps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/deploiement/migrer-base-mariadb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migrer une base MariaDB avec MariaDBMigration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exploitation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Exploitation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/exploitation/mettre-a-jour-et-renouveler-licence-operateur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mettre à jour l'opérateur KubeDB et renouveler la licence sans coupure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/exploitation/desinstaller-operateur-kubedb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Désinstaller l'opérateur KubeDB et le plugin kubectl-dba
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/exploitation/superviser-operateur-kubedb-prometheus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Superviser l'opérateur KubeDB avec Prometheus (intégré ou Prometheus Operator)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/exploitation/mettre-a-lechelle-horizontalement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mettre à l'échelle horizontalement MariaDB, MaxScale et les clusters distribués
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/exploitation/mettre-a-lechelle-verticalement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mettre à l'échelle verticalement MariaDB et MaxScale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/exploitation/etendre-volumes-stockage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Étendre les volumes de stockage MariaDB et MaxScale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/exploitation/mettre-a-jour-version-mariadb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mettre à jour la version d'un cluster MariaDB vers 12.3.2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/exploitation/reconfigurer-parametres-mariadb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reconfigurer les paramètres MariaDB autonome et cluster
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/exploitation/redemarrer-cluster-mariadb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Redémarrer une base MariaDB avec OpsRequest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/exploitation/configurer-autoscaling-calcul/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configurer l'autoscaling calcul et consulter les recommandations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/exploitation/configurer-autoscaling-stockage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configurer l'autoscaling stockage avec le serveur de métriques intégré
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/exploitation/sauvegarder-et-restaurer-kubestash/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sauvegarder et restaurer MariaDB avec KubeStash
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/exploitation/sauvegarder-et-restaurer-stash/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sauvegarder et restaurer MariaDB avec Stash
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/exploitation/configurer-pitr-s3-et-nfs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configurer l'archivage continu et la reprise à un instant donné
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/exploitation/configurer-supervision-prometheus-grafana/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configurer Prometheus Operator, Prometheus intégré et les tableaux Grafana
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/exploitation/creer-et-rafraichir-branches-mariadb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Créer, personnaliser et rafraîchir des branches MariaDB
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gestion des incidents
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Gestion des incidents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/gestion-incidents/gerer-basculement-et-reprise-sinistre/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runbook : gérer le basculement et la reprise après sinistre MariaDB
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sécurité
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Sécurité
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/securite/securiser-operateur-networkpolicy-et-rbac-mysql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Activer les NetworkPolicies de l'opérateur et le RBAC personnalisé MySQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/securite/configurer-chiffrement-tls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configurer le chiffrement de transport TLS/SSL sur MariaDB
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/securite/reconfigurer-et-renouveler-tls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ajouter, renouveler, modifier ou supprimer les certificats TLS MariaDB
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/securite/renouveler-auth-et-rbac-personnalise/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Renouveler les secrets d'authentification MariaDB et appliquer un RBAC personnalisé
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-guides-pratiques/securite/isoler-identifiants-branche-et-post-actions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Réinitialiser le mot de passe root d'une branche et exécuter les post-actions PII
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../03-reference/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Référence
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Référence
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spécifications d'architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Spécifications d'architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-reference/architecture-specs/matrice-compatibilite-et-sous-charts-operateur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Matrice de compatibilité, sous-charts et versions MySQL/MariaDB (v2026.11.15)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-reference/architecture-specs/matrice-crd-et-catalogue-versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Matrice des CRD et catalogue MariaDBVersion (v2026.11.15)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-reference/architecture-specs/ports-flux-et-politiques-suppression/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Référence des ports réseau, flux et politiques de suppression
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Configuration
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-reference/configuration/valeurs-helm-et-feature-gates-operateur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Valeurs Helm, Feature Gates et paramètres air-gapped de l'opérateur KubeDB
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-reference/configuration/specification-operateur-mysql-et-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spécifications des CRD MySQL, MySQLVersion, MySQLDatabase et OpsRequest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-reference/configuration/specification-supervisor-et-recommandations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spécifications Supervisor : Recommendation, MaintenanceWindow et ApprovalPolicy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-reference/configuration/metriques-et-securite-reseau-operateur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Métriques de l'opérateur (:8443/metrics) et flux réseau obligatoires
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-reference/configuration/specification-mariadb-et-appbinding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Référence des CRD MariaDB, MariaDBVersion et AppBinding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-reference/configuration/specification-opsrequest-et-autoscaler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Référence des CRD MariaDBOpsRequest, MariaDBAutoscaler et Migration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-reference/configuration/specification-crd-branch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spécification de la CRD Branch (courier.kubedb.com/v1alpha1)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-reference/configuration/specification-sauvegarde-et-pitr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Référence de configuration de sauvegarde, restauration et PITR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-reference/configuration/specification-supervision-et-grafana/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Référence de supervision, Panopticon et tableaux de bord Grafana
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI et scripts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    CLI et scripts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-reference/cli-et-scripts/reference-operateur-webhook-et-kubectl-dba/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Référence CLI : kubedb-operator, kubedb-webhook-server et kubectl-dba
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-reference/cli-et-scripts/reference-kubectl-helm-maxctrl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Référence CLI et options Helm (kubectl, helm, mariadb, maxctrl)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codes d'erreur
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Codes d'erreur
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-reference/codes-erreurs/depannage-installation-operateur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Matrice de dépannage de l'opérateur KubeDB (installation, webhooks, licences)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-reference/codes-erreurs/matrice-phases-et-erreurs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Matrice des phases de statut, erreurs et remédiations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Explications
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Explications
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vue d'architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Vue d'architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture-operateur-kubedb-mysql-mariadb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture globale de l'opérateur KubeDB pour MySQL et MariaDB
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cycle-de-vie-operateur-mysql-et-parite-mariadb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cycle de vie de l'opérateur MySQL et parité architecturale avec MariaDB
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture opérateur de Courier (branchement, migration) et Supervisor
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture opérateur de Courier (branchement, migration) et Supervisor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table des matières">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table des matières
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#architecture-de-branchement-csi-avec-kubedb-courier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Architecture de branchement CSI avec KubeDB Courier
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Architecture de branchement CSI avec KubeDB Courier">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mode-mono-cluster-local" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mode mono-cluster (Local)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mode-multi-cluster-ocm-initiator-et-creator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mode multi-cluster OCM (Initiator et Creator)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#branchement-sauvegarde-et-migration-cdc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Branchement, sauvegarde et migration CDC
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#heritage-rafraichissement-et-gestion-des-echecs-dune-branche" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Héritage, rafraîchissement et gestion des échecs d'une branche
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gouvernance-preventive-ops-manager-et-kubedb-supervisor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gouvernance préventive : Ops-Manager et KubeDB Supervisor
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Gouvernance préventive : Ops-Manager et KubeDB Supervisor">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#regle-proportionnelle-des-deux-tiers-et-echeances" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Règle proportionnelle des deux tiers et échéances
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sections-associees" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sections associées
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cycle-de-vie-kubedb-mariadb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cycle de vie de l'opérateur KubeDB MariaDB et architecture de sécurité
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../topologies-clustering-et-distribue/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topologies de clustering, basculement et déploiement multi-cluster
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture-sauvegarde-pitr-branching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture de sauvegarde, reprise PITR et branchement de base de données
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture-supervision-observabilite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture d'observabilité Prometheus, Panopticon et Grafana
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Décisions d'architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Décisions d'architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions-architecture/adr-001-topologie-clustering-et-epinglage-lts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-001 : choix de topologie de clustering et épinglage LTS pour MaxScale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions-architecture/adr-002-kubestash-stash-pitr-branching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-002 : stratégie de protection des données entre KubeStash, Stash, PITR et Branching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions-architecture/adr-003-serveur-metriques-stockage-integre/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-003 : serveur intégré de métriques de stockage pour l'autoscaling MariaDB
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions-architecture/adr-004-chart-unifie-et-modele-licence-operateur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-004 : chart unifié, filtrage par Feature Gates et modèle de licence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_4" id="__nav_5_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Analyses internes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Analyses internes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analyses-internes/reconciliation-day2-opsrequest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fonctionnement interne de la réconciliation Day-2 MariaDBOpsRequest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analyses-internes/boucles-autoscaling-gitops-migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Boucles d'autoscaling, recommandations, GitOps et mécanique de migration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table des matières">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table des matières
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#architecture-de-branchement-csi-avec-kubedb-courier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Architecture de branchement CSI avec KubeDB Courier
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Architecture de branchement CSI avec KubeDB Courier">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mode-mono-cluster-local" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mode mono-cluster (Local)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mode-multi-cluster-ocm-initiator-et-creator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mode multi-cluster OCM (Initiator et Creator)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#branchement-sauvegarde-et-migration-cdc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Branchement, sauvegarde et migration CDC
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#heritage-rafraichissement-et-gestion-des-echecs-dune-branche" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Héritage, rafraîchissement et gestion des échecs d'une branche
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gouvernance-preventive-ops-manager-et-kubedb-supervisor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gouvernance préventive : Ops-Manager et KubeDB Supervisor
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Gouvernance préventive : Ops-Manager et KubeDB Supervisor">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#regle-proportionnelle-des-deux-tiers-et-echeances" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Règle proportionnelle des deux tiers et échéances
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sections-associees" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sections associées
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="architecture-operateur-de-courier-branchement-migration-et-supervisor">Architecture opérateur de Courier (branchement, migration) et Supervisor<a class="headerlink" href="#architecture-operateur-de-courier-branchement-migration-et-supervisor" title="Permanent link">&para;</a></h1>
+<p>Au-delà du provisionnement, KubeDB <code>v2026.11.15</code> intègre deux opérateurs
+transverses optionnels. <strong>KubeDB Courier</strong> (<code>v0.9.0</code>) gère la mobilité des
+données et <strong>KubeDB Supervisor</strong> (<code>v2026.2.16</code>) gouverne la maintenance.</p>
+<p>Cette vue détaille le branchement Copy-on-Write mono-cluster et
+multi-cluster, puis le compare aux sauvegardes et à la migration CDC. Elle
+décrit ensuite la boucle fermée des recommandations préventives.</p>
+<h2 id="architecture-de-branchement-csi-avec-kubedb-courier">Architecture de branchement CSI avec KubeDB Courier<a class="headerlink" href="#architecture-de-branchement-csi-avec-kubedb-courier" title="Permanent link">&para;</a></h2>
+<p>Une branche (<code>Branch</code>, groupe <code>courier.kubedb.com/v1alpha1</code>) produit une
+base KubeDB indépendante et accessible en écriture à partir d'instantanés
+CSI Copy-on-Write (CoW) sur Ceph RBD ou stockage CSI équivalent.</p>
+<p>Les clones CoW partagent initialement les blocs de l'instantané source et
+allouent de nouveaux blocs uniquement lors des écritures divergentes. Les
+modifications sur la branche n'altèrent jamais la source.</p>
+<h3 id="mode-mono-cluster-local">Mode mono-cluster (<code>Local</code>)<a class="headerlink" href="#mode-mono-cluster-local" title="Permanent link">&para;</a></h3>
+<p>En mode mono-cluster (<code>spec.target.clusterName</code> vide), <code>kubedb-courier</code>
+pilote la source et la cible dans un seul cluster. Les deux bases partagent
+le même espace de noms ou utilisent deux espaces distincts.</p>
+<p><img alt="Branchement mono-cluster" src="../../../assets/architecture/branch-overview.svg" /></p>
+<p>Lorsqu'une source possède plusieurs PVC, Courier utilise un
+<code>VolumeGroupSnapshot</code> si une <code>VolumeGroupSnapshotClass</code> compatible existe.
+À défaut, il capture des <code>VolumeSnapshot</code> individuels, qui n'offrent pas
+d'atomicité globale entre volumes.</p>
+<p>Pour un branchement inter-espaces de noms, un PVC ne peut référencer qu'un
+instantané de son propre espace. Courier importe donc chaque handle dans
+l'espace cible via un couple <code>VolumeSnapshotContent</code> et <code>VolumeSnapshot</code>,
+puis clone les PVC avant que le Provisioner adopte la cible.</p>
+<h3 id="mode-multi-cluster-ocm-initiator-et-creator">Mode multi-cluster OCM (<code>Initiator</code> et <code>Creator</code>)<a class="headerlink" href="#mode-multi-cluster-ocm-initiator-et-creator" title="Permanent link">&para;</a></h3>
+<p>Le branchement inter-clusters s'appuie sur <strong>Open Cluster Management
+(OCM)</strong> avec <code>kubedb-courier-addon-manager</code> (<code>v0.8.0</code>) sur le hub et un
+<code>courier-agent</code> déployé sur les clusters gérés <code>source</code> et <code>target</code>.</p>
+<p><img alt="Branchement OCM" src="../../../assets/architecture/branch-cross-cluster.svg" /></p>
+<p>Le hub OCM véhicule uniquement les définitions Kubernetes, les Secrets
+requis et les références d'instantanés, jamais les données de la base. Les
+deux clusters doivent impérativement joindre <strong>le même backend Ceph RBD</strong>
+sur le réseau avec des paramètres CSI compatibles.</p>
+<p>Deux installations Ceph indépendantes portant le même nom de <code>StorageClass</code>
+ne peuvent pas partager de handles d'instantanés. Chaque contrôleur reflète
+son rôle dans <code>status.mode</code> :</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Mode <code>status.mode</code></th>
+<th style="text-align: left;">Localisation</th>
+<th style="text-align: left;">Responsabilité dans le flux</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>Local</code></td>
+<td style="text-align: left;">Cluster unique</td>
+<td style="text-align: left;">Capture, importe les instantanés, clone les PVC et pilote la cible</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Initiator</code></td>
+<td style="text-align: left;">Cluster <code>source</code></td>
+<td style="text-align: left;">Prend les instantanés, crée le <code>BranchWork</code> sur le hub et reflète le statut</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Creator</code></td>
+<td style="text-align: left;">Cluster <code>target</code></td>
+<td style="text-align: left;">Reçoit le <code>ManifestWork</code> OCM, importe les handles et finalise la cible</td>
+</tr>
+</tbody>
+</table>
+<p>Le manager du hub traduit chaque <code>BranchWork</code> en <code>ManifestWork</code> pour le
+cluster cible, puis remonte la progression vers la <code>Branch</code> source via le
+retour de statut <code>ManifestWork</code>.</p>
+<h2 id="branchement-sauvegarde-et-migration-cdc">Branchement, sauvegarde et migration CDC<a class="headerlink" href="#branchement-sauvegarde-et-migration-cdc" title="Permanent link">&para;</a></h2>
+<p>Trois mécanismes KubeDB copient des données, mais chacun répond à une
+contrainte métier distincte et ne remplace pas les deux autres.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Capacité</th>
+<th style="text-align: left;">Question métier</th>
+<th style="text-align: left;">Mécanisme technique</th>
+<th style="text-align: left;">Indépendance du stockage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Branchement (<code>Branch</code>)</strong></td>
+<td style="text-align: left;">Obtenir une copie de travail isolée pour dev, CI ou agents IA</td>
+<td style="text-align: left;">Cliché CSI Copy-on-Write sur Ceph RBD (<code>Local</code> ou OCM)</td>
+<td style="text-align: left;">Partage le backend de stockage source (non destiné au DR)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sauvegarde (KubeStash / Stash)</strong></td>
+<td style="text-align: left;">Restaurer la base après perte du cluster ou du stockage</td>
+<td style="text-align: left;">Export chiffré <code>restic</code> vers S3, GCS, Azure, MinIO ou NFS</td>
+<td style="text-align: left;">Copie durable indépendante hors backend primaire</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Migration (<code>MySQLMigration</code>, <code>MariaDBMigration</code>)</strong></td>
+<td style="text-align: left;">Migrer une base externe (RDS ou sur site) vers KubeDB</td>
+<td style="text-align: left;">Job Courier : schéma, cliché parallèle puis flux CDC</td>
+<td style="text-align: left;">Source intacte, arrêt des écritures limité au drainage du lag</td>
+</tr>
+</tbody>
+</table>
+<p>La migration Courier maintient la base source en service pendant la copie
+du schéma et le cliché parallèle. L'interruption se réduit au court délai
+nécessaire pour drainer le lag CDC à zéro et basculer les clients.</p>
+<h2 id="heritage-rafraichissement-et-gestion-des-echecs-dune-branche">Héritage, rafraîchissement et gestion des échecs d'une branche<a class="headerlink" href="#heritage-rafraichissement-et-gestion-des-echecs-dune-branche" title="Permanent link">&para;</a></h2>
+<p>Courier dérive la base cible depuis la source (version, configuration et
+Secrets copiés, TLS) tout en appliquant les surcharges de <code>spec.target</code>
+(<code>storageClassName</code>, <code>resources</code>, <code>issuerRef</code>). Il annote la cible avec
+<code>kubedb.com/branched-from</code> (<code>{"cluster":"...","source":"ns/nom"}</code>).</p>
+<p>Tant que la branche gère la cible, cette base porte
+<code>deletionPolicy: Delete</code>. La politique <code>spec.deletionPolicy</code> de la <code>Branch</code>
+fixe le devenir final : <code>Delete</code> supprime cible, PVC et clichés, tandis que
+<code>Orphan</code> détache une base autonome.</p>
+<p>L'ordre d'exécution protège les consommateurs contre toute fuite de données
+ou d'accès :</p>
+<ol>
+<li><strong>Isolation d'accès (<code>resetRootPassword: true</code>) :</strong> Courier applique une
+   rotation d'identifiant sur la cible (via <code>OpsRequest</code> si le moteur
+   l'exige) avant toute post-action. Sans cette option, le mot de passe
+   source est copié dans un Secret distinct.</li>
+<li><strong>Préparation (<code>spec.postActions[]</code>) :</strong> Courier exécute des Jobs
+   séquentiels dans l'espace cible pendant <code>ActionsRunning</code> pour masquer
+   les données sensibles ou injecter des jeux de test.</li>
+<li><strong>Signal de disponibilité :</strong> les clients attendent
+   <code>status.phase: Ready</code> sur la <code>Branch</code>, et non sur le Service de la base
+   qui existe avant la fin des post-actions.</li>
+</ol>
+<p>Un rafraîchissement planifié (<code>spec.schedule.cron</code>, avec préfixe optionnel
+<code>CRON_TZ=...</code>) capture d'abord un cliché neuf, met la cible en pause et
+remplace ses PVC. Il relance ensuite la rotation et les post-actions,
+incrémente <code>status.refreshGeneration</code> et écarte les écritures locales.</p>
+<p>Les limites <code>spec.historyLimit</code> (<code>success: 3</code>, <code>failed: 2</code> par défaut)
+bornent uniquement les journaux d'exécution dans <code>status.history</code> et ne
+conservent pas d'anciens clichés de retour arrière. La colonne <code>FRESHNESS</code>
+mesure le temps écoulé depuis <code>lastSuccessfulRefreshTime</code>.</p>
+<p>En cas d'erreur, la <code>Branch</code> passe en <code>Failed</code> avec trois comportements
+distincts selon la cause :</p>
+<ul>
+<li><strong>Échec terminal d'une post-action :</strong> Courier suspend le Job en gardant
+  le pod et ses journaux, puis attend une correction du manifeste <code>Branch</code>.</li>
+<li><strong>Branche ponctuelle sans planification :</strong> l'objet reste en <code>Failed</code>
+  jusqu'à modification de sa spécification.</li>
+<li><strong>Branche planifiée face à une erreur transitoire :</strong> Courier relance
+  automatiquement après environ une minute. Un échec de capture du nouveau
+  cliché laisse la base cible précédente active sans perte.</li>
+</ul>
+<h2 id="gouvernance-preventive-ops-manager-et-kubedb-supervisor">Gouvernance préventive : Ops-Manager et KubeDB Supervisor<a class="headerlink" href="#gouvernance-preventive-ops-manager-et-kubedb-supervisor" title="Permanent link">&para;</a></h2>
+<p>Les correctifs de sécurité, expirations TLS et rotations de secrets créent
+un risque opérationnel majeur lorsqu'ils reposent sur des rappels manuels.
+KubeDB automatise cette hygiène via le tandem <strong>Ops-Manager</strong> (<code>v0.56.0</code>)
+et <strong>Supervisor</strong> (<code>v2026.2.16</code>).</p>
+<p><img alt="Recommandations" src="../../../assets/architecture/recommendation-generation.png" /></p>
+<p>L'Ops-Manager inspecte les bases <code>Ready</code> selon
+<code>--recommendation-resync-period</code> (<code>1h0m0s</code> par défaut). Il crée des objets
+<code>Recommendation</code> (<code>supervisor.appscode.com/v1alpha1</code>) pour les mises à jour
+de version, les rotations TLS et les rotations d'authentification.</p>
+<pre class="mermaid"><code>flowchart LR
+    DB["Base MySQL ou MariaDB (Ready)"]
+    OM["Ops-Manager (evaluation periodique)"]
+    REC["Recommendation (Pending)"]
+    POL["ApprovalPolicy (targets et operations)"]
+    WIN["MaintenanceWindow / ClusterMaintenanceWindow"]
+    SUP["KubeDB Supervisor (v2026.2.16)"]
+    OPS["MySQLOpsRequest / MariaDBOpsRequest"]
+    STAT["Statut Recommendation (Succeeded / Failed / Skipped)"]
+
+    DB --&gt;|"Inspection"| OM
+    OM --&gt;|"Genere"| REC
+    POL --&gt;|"Auto-approbation"| SUP
+    WIN --&gt;|"Fenetre autorisee"| SUP
+    REC --&gt; SUP
+    SUP --&gt;|"Cree operation"| OPS
+    OPS --&gt;|"Evalue regles CEL"| STAT</code></pre>
+<p><img alt="Gouvernance préventive : Ops-Manager et KubeDB Supervisor diagram 1" src="../../../assets/diagrams/04-explications-vue-architecture-architecture-courier-et-recommandations-operateur-d1.png" /></p>
+<p>Le Supervisor découple trois responsabilités à travers ses quatre CRD :</p>
+<ul>
+<li><strong><code>Recommendation</code> :</strong> définit le <strong>quoi</strong> (<code>spec.target</code>,
+  <code>spec.operation</code>, <code>spec.backoffLimit</code>, <code>spec.deadline</code>,
+  <code>spec.requireExplicitApproval</code>) et suit les phases <code>Pending</code>, <code>Waiting</code>,
+  <code>InProgress</code>, <code>Succeeded</code>, <code>Failed</code> et <code>Skipped</code>.</li>
+<li><strong><code>ApprovalPolicy</code> :</strong> définit le <strong>qui est approuvé</strong> via ses champs
+  racine <code>targets</code> (groupe, genre et opérations optionnelles) et
+  <code>maintenanceWindowRef</code>. Le champ <code>spec.requireExplicitApproval: true</code> sur
+  une recommandation ignore toute politique automatique.</li>
+<li><strong><code>MaintenanceWindow</code> et <code>ClusterMaintenanceWindow</code> :</strong> définissent le
+  <strong>quand</strong> par jours récurrents (<code>spec.days</code>) ou dates fixes UTC
+  (<code>spec.dates</code>) combinés en OU logique.</li>
+</ul>
+<p>Le Supervisor résout la fenêtre selon un ordre strict : fenêtre explicite
+(<code>status.approvedWindow</code>), sinon <code>MaintenanceWindow</code> par défaut de l'espace
+(<code>spec.isDefault: true</code>), sinon <code>ClusterMaintenanceWindow</code> par défaut. Sans
+fenêtre trouvée, l'objet reste <code>Pending</code>.</p>
+<p>Pour interpréter un <code>OpsRequest</code>, le Supervisor évalue trois expressions
+CEL (<code>spec.rules</code> : <code>success</code>, <code>inProgress</code>, <code>failed</code>) sur son bloc
+<code>status</code>. Il passe en <code>Skipped</code> les objets remplacés (<code>outdated: true</code>) et
+borne la concurrence par <code>status.parallelism</code>.</p>
+<h3 id="regle-proportionnelle-des-deux-tiers-et-echeances">Règle proportionnelle des deux tiers et échéances<a class="headerlink" href="#regle-proportionnelle-des-deux-tiers-et-echeances" title="Permanent link">&para;</a></h3>
+<p>Pour <code>RotateTLS</code> et <code>RotateAuth</code>, l'Ops-Manager additionne trois délais
+avant expiration (<code>year</code>, <code>month</code>, <code>day</code>, soit <strong>1 mois</strong> par défaut). Si
+la durée de vie totale d'un certificat ou de <code>spec.authSecret.rotateAfter</code>
+est inférieure à ce délai, la règle statique ne se déclencherait jamais.</p>
+<p>KubeDB applique alors un <strong>repli proportionnel aux deux tiers</strong> : l'alerte
+est émise après <strong>2/3</strong> de la durée de vie (environ 1/3 restant). Un Secret
+avec <code>rotateAfter: 1h</code> crée ainsi une recommandation après 40 minutes.</p>
+<p>Pour les mises à jour de même version, l'Ops-Manager utilise
+<code>--enable-deadline</code> (<code>false</code>) et <code>--max-evaluation-period-before-deadline</code>
+(<code>168h0m0s</code>). À l'échéance <code>spec.deadline</code>, sans approbation explicite
+requise, le Supervisor exécute l'opération.</p>
+<h2 id="sections-associees">Sections associées<a class="headerlink" href="#sections-associees" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Thème</th>
+<th style="text-align: left;">Document</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Protection et branchement</td>
+<td style="text-align: left;"><a href="../architecture-sauvegarde-pitr-branching/">Architecture de sauvegarde, reprise PITR et branchement</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Boucles d'automatisation</td>
+<td style="text-align: left;"><a href="../../analyses-internes/boucles-autoscaling-gitops-migration/">Autoscaling, recommandations, GitOps et migration</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Installation Courier</td>
+<td style="text-align: left;"><a href="../../../02-guides-pratiques/deploiement/configurer-courier-branching-et-migration/">Installer et configurer KubeDB Courier</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Activation Supervisor</td>
+<td style="text-align: left;"><a href="../../../02-guides-pratiques/deploiement/configurer-supervisor-et-recommandations/">Activer Supervisor et configurer les recommandations</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Spécifications Supervisor</td>
+<td style="text-align: left;"><a href="../../../03-reference/configuration/specification-supervisor-et-recommandations/">Spécifications Recommendation, MaintenanceWindow et ApprovalPolicy</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Spécification Branch</td>
+<td style="text-align: left;"><a href="../../../03-reference/configuration/specification-crd-branch/">Spécification de la CRD Branch</a></td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Retour en haut de la page
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copi\u00e9 dans le presse-papier", "clipboard.copy": "Copier dans le presse-papier", "search.result.more.one": "1 de plus sur cette page", "search.result.more.other": "# de plus sur cette page", "search.result.none": "Aucun document trouv\u00e9", "search.result.one": "1 document trouv\u00e9", "search.result.other": "# documents trouv\u00e9s", "search.result.placeholder": "Taper pour d\u00e9marrer la recherche", "search.result.term.missing": "Non trouv\u00e9", "select.version": "S\u00e9lectionner la version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
